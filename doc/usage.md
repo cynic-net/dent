@@ -78,11 +78,11 @@ image:
   build --no-cache`.)
 
 The following optons control container creation:
-* `-r RUN_OPT`, `--run-opt RUN_OPT`: Add options to pass to `docker run` at
-  container creation. These are _not_ split the way the shell does, so
-  `-r "-e FOO=bar"` will not work; it will pass `-e FOO=bar` as a single
-  argument rather than two arguments to `docker run`. Instead, use
-  `-r -e=FOO=bar`.
+* `-r=RUN_OPT`, `--run-opt=RUN_OPT`: Add options to pass to `docker run` at
+  container creation. The `=` is required if _RUN_OPT_ starts with a hyphen.
+  These are _not_ split the way the shell does, so `-r="-e FOO=bar"` will
+  not work; it will pass `-e FOO=bar` as a single argument rather than two
+  arguments to `docker run`. Instead, use `-r=-e=FOO=bar`.
 
   Note also that `-r` can be used _only_ when Dent is creating a new
   container. If it finds an existing container that it would use, it
