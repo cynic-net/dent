@@ -50,8 +50,7 @@ given:
 * `-h`, `--help`: Ignore all other arguments and print a usage
   summary.
 * `-L`, `--list-base-images`: List base images Dent knows it can use
-  to create working interactive images. For somewhat silly reasons,
-  this still requires a _CNAME_ argument, which is ignored.
+  to create working interactive images.
 
 #### Dent Behaviour
 
