@@ -44,13 +44,17 @@ Notes on `docker exec` options:
 Options
 -------
 
-No container command is run if either of the following two options are
-given:
+No container command is run if any of the following options are given. All
+except `-h` are errors if used with each other or with a _CONTAINER_NAME_.
 
 * `-h`, `--help`: Ignore all other arguments and print a usage
   summary.
 * `-L`, `--list-base-images`: List base images Dent knows it can use
   to create working interactive images.
+* `-P FILE`, `--print-file FILE`: Print one of the files used to build
+  images: `dockerfile`, `setup-pkg` or `setup-user`. Add `-B` to print the
+  version for that base image.
+* `--version`: Print the version of Dent.
 
 #### Dent Behaviour
 
@@ -68,19 +72,29 @@ given:
 
 #### Image Use and Building
 
-* `-i IMAGE, --image IMAGE`: Name of image from which the container
-  will be created, if necessary. Has a default value only if `-b` is
-  specified.
-* `-t TAG, --tag TAG`: Tag for image if `-i` is not specified. (With
-  `-i`, specify the tag with the image name in `name:tag` format.) The
-  default tag used by `-B` is the user's login name.
-* `-B BASE_IMAGE`, `--base-image BASE_IMAGE`: Base image from which to
-  build container image if container image (default name or specified
-  with `-i`) does not exist.
-* `-R, --force-rebuild`: When building an image, ignore any existing
-  layers that would be considered "cached" and reused, rebuilding
-  every layer in the `Dockerfile` from scratch. (I.e., use `docker
-  build --no-cache`.)
+If _CONTAINER_NAME_ from "Arguments" above specifies an existing container,
+that will be entered. Otherwise Dent must create a container, for which it
+needs an image.
+
+The `-i IMAGE`/`--image IMAGE` option (where _IMAGE_ is in `name[:tag]`
+format) requests Dent to use an existing image with exactly that name,
+downloading it if necessary. (The image is used as-is, without Dent's usual
+user setup etc.) Otherwise `-B` must be specified to have Dent create a new
+image.
+
+* `-B BASE_IMAGE`, `--base-image BASE_IMAGE`: Build an image from
+  _BASE_IMAGE_ and create the container from that. The build is always
+  done, but Docker will reuse any layers it has cached from previous
+  builds. The image name defaults to `dent/BASE:USERNAME`, with colons
+  replaced by periods in _BASE._
+* `-t TAG`, `--tag TAG`: Tag for the image built by `-B`. The default is
+  the user's login name. It is an error to use this with `-i`.
+* `-R`, `--force-rebuild`: Remove any existing image that has the name and
+  tag `-B` would use and, ignoring cached layers, rebuild every layer from
+  scratch (i.e., use `docker build --no-cache`). This is ignored if `-B` is
+  not given, except that it is an error to use it with `-i`.
+* `-V`, `--progress`: Show all output from the build. (I.e., use `docker
+  build --progress=plain`.)
 
 #### Container Creation
 
@@ -95,6 +109,13 @@ given:
   will generate an error explaining that the `-r` option would have
   no effect.
 
+#### Container Entry
+
+* `-e NAME`, `--env-copy NAME`: Copy the environment variable _NAME_ from the
+  host into the environment of _COMMAND_, if it is set. This may be given
+  multiple times, and works on both new and existing containers so long as
+  they were created with a [Dent share][oper-share].
+
 #### Development and Debugging
 
 * `--tmpdir TMPDIR`: The directory to use for the Docker build context
@@ -107,4 +128,5 @@ given:
 
 
 <!-------------------------------------------------------------------->
-[oper-ov]: ./doc/operation.md#operation-overview
+[oper-ov]: ./operation.md#operation-overview
+[oper-share]: ./operation.md#dent-share-communications-mechanism
