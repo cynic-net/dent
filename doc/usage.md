@@ -5,7 +5,9 @@ Reading the short [§"Operation Overview"][oper-ov] section in
 `doc/operation.md` will make this document considerably easier to
 understand.
 
-#### Arguments
+
+Arguments
+---------
 
 * `dent [options] CONTAINER_NAME [--] [COMMAND [arg ...]]`
 
@@ -38,17 +40,21 @@ Notes on `docker exec` options:
   there seems to be no reason ever not to use it because Dent
   currently does not support `-d` (detached mode).
 
-#### Options
+
+Options
+-------
 
 No container command is run if either of the following two options are
 given:
+
 * `-h`, `--help`: Ignore all other arguments and print a usage
   summary.
 * `-L`, `--list-base-images`: List base images Dent knows it can use
   to create working interactive images. For somewhat silly reasons,
   this still requires a _CNAME_ argument, which is ignored.
 
-The following options control the behaviour of Dent:
+#### Dent Behaviour
+
 * `-q, --quiet`: Do not print informational lines indicating what Docker
   image and container actions (remove/build/create) are being taken and use
   `docker build --quiet` when building an image.
@@ -61,8 +67,8 @@ The following options control the behaviour of Dent:
   creation by printing the command that would be executed and then
   executing it by hand with different options.
 
-The following options control which image is used and building of the
-image:
+#### Image Use and Building
+
 * `-i IMAGE, --image IMAGE`: Name of image from which the container
   will be created, if necessary. Has a default value only if `-b` is
   specified.
@@ -77,7 +83,8 @@ image:
   every layer in the `Dockerfile` from scratch. (I.e., use `docker
   build --no-cache`.)
 
-The following optons control container creation:
+#### Container Creation
+
 * `-r=RUN_OPT`, `--run-opt=RUN_OPT`: Add options to pass to `docker run` at
   container creation. The `=` is required if _RUN_OPT_ starts with a hyphen.
   These are _not_ split the way the shell does, so `-r="-e FOO=bar"` will
@@ -89,7 +96,8 @@ The following optons control container creation:
   will generate an error explaining that the `-r` option would have
   no effect.
 
-The following options are used mainly for development and debugging:
+#### Development and Debugging
+
 * `--tmpdir TMPDIR`: The directory to use for the Docker build context
   when building an image. Default is a `mkdtmp` name under `/tmp`.
 * `--keep-tmpdir`: If a new image is built from a base image, do not
