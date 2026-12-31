@@ -19,6 +19,12 @@ To-do Lists
   - Configuration file created on the fly? Or just command-line args?
   - Trying to change config for existing container is an error, of course.
     Perhaps add an "I don't care if opts can't be used" to avoid this?
+- Better handling of remote Docker daemons (`DOCKER_HOST`, `docker context`,
+  etc.). Docker resolves bind mount source paths on the daemon's host, with
+  no check that this is also the client's host. Thus `-s`/`-S` and the Dent
+  share, which we check or create locally, will mount whatever is at that
+  path on the remote host: unrelated files if it exists, otherwise a new
+  empty directory. Perhaps detect this and warn or die?
 - Do we need "no `-it`" support for non-interactive commands?
 - Make this work on Windows.
 - Named command groups to run in container (e.g., to do dot-home setup).

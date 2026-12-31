@@ -98,6 +98,22 @@ image.
 
 #### Container Creation
 
+* `-s PATH`, `--share-ro PATH`; `-S PATH`, `--share-rw PATH`: Bind mount
+  the directory or file _PATH_ on the host to the same path in the container,
+  read-only (`-s`) or read-write (`-S`). Relative paths are relative to
+  `$HOME`. These may be given multiple times.
+
+  Prefer sharing a directory to sharing a single file. Many programs,
+  including some editors and Git, update a file by writing a new one and
+  renaming it over the old. If that's done on the host, the container will
+  continue to see the old file; in the container it will usually fail.
+
+  Dent will refuse to create the container if _PATH_ does not exist or you
+  do not have permission to see it. (Docker would silently create a missing
+  path as an empty directory, usually owned by root.) To bypass this check,
+  or to mount at a different path in the container, pass the bind mount
+  directly to `docker run`, e.g., `-r=-v=/root/foo:/root/foo:ro`.
+
 * `-r=RUN_OPT`, `--run-opt=RUN_OPT`: Add options to pass to `docker run` at
   container creation. The `=` is required if _RUN_OPT_ starts with a hyphen.
   These are _not_ split the way the shell does, so `-r="-e FOO=bar"` will

@@ -25,6 +25,7 @@ commit ID.
 ### dev
 - Changed: Minimum Python version 3.9 → 3.10.
 - Changed: die if --image is used on existing container.
+- Changed: die if a -s/-S path does not exist on the host.
 - Added: dent share dir; cd/env passthrough on entry
 - Added: `pacman` support and `archlinux:latest` to supported releases.
 

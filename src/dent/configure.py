@@ -166,11 +166,11 @@ def action(argv:list[str]|None=None) -> Action:
         help="command-line option for 'docker run'; may be specifed multiple"
             " times. Use '-r=-e=FOO=bar' syntax!")
     p.add_argument('-s', '--share-ro', action='append', default=[],
-        help='Read-only bind mount the given directories to the same paths'
-            ' inside the container. Relative paths are relative to $HOME.')
+        help='Read-only bind mount the given directory or file to the same'
+            ' path inside the container. Relative paths are relative to $HOME.')
     p.add_argument('-S', '--share-rw', action='append', default=[],
-        help='Read-write bind mount the given directories to the same paths'
-            ' inside the container. Relative paths are relative to $HOME.')
+        help='Read-write bind mount the given directory or file to the same'
+            ' path inside the container. Relative paths are relative to $HOME.')
     p.add_argument('--tmpdir', help='directory to use for Docker build context')
 
     #   Options that apply to entering containers

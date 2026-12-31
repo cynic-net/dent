@@ -1,7 +1,11 @@
-from    dent.configure  import Config
-from    dent.container  import has_bind, share_args, startup_file_text
+from    dent  import docker, util
+from    dent.configure  import Config, UseImage
+from    dent.container  import (
+            create_container, has_bind, missing_shares, share_args,
+            startup_file_text)
 
 from    datetime import datetime
+from    io  import StringIO
 from    pathlib  import Path
 import  json, pytest
 
@@ -46,6 +50,37 @@ def test_share_args():
                 '-v=/home/bar/baz:/home/bar/baz:rw',
                f'-v={home}/quux:{home}/quux:rw',
            ] == ps
+
+def test_missing_shares(tmp_path, monkeypatch):
+    monkeypatch.setenv('HOME', str(tmp_path))
+    (tmp_path/'dir').mkdir()
+    (tmp_path/'file').touch()
+    (tmp_path/'link').symlink_to('dir')
+    (tmp_path/'dangling').symlink_to('nonexistent')
+
+    assert [] == missing_shares([])
+    assert [] == missing_shares(['dir', 'file', 'link', str(tmp_path/'dir')])
+    assert [tmp_path/'nope', Path('/no/such'), tmp_path/'dangling'] \
+        == missing_shares(['nope', 'dir', '/no/such', 'dangling'])
+
+@pytest.mark.parametrize('opt', ['share_ro', 'share_rw'])
+def test_create_container_missing_share(opt, tmp_path, monkeypatch):
+    ' We must exit before creating the Dent share or running `docker`. '
+    def nocall(*args, **kwargs): pytest.fail('docker called')
+    #   dent.util binds `stderr` at import, so `capsys` can't capture it.
+    monkeypatch.setattr(util, 'stderr', stderr := StringIO())
+    monkeypatch.setattr(docker, 'docker_inspect', nocall)
+    monkeypatch.setattr(docker, 'drcall', nocall)
+    monkeypatch.setenv('HOME', str(tmp_path))
+    monkeypatch.delenv('XDG_STATE_HOME', raising=False)
+
+    #   Without an image we'd die for that reason instead.
+    conf = Config.testconfig(
+        image_source=UseImage('x'), **{opt: ['nope', '/no/such']})
+    with pytest.raises(SystemExit) as e: create_container(conf)
+    assert 1 == e.value.code
+    assert f'{tmp_path}/nope, /no/such' in stderr.getvalue()
+    assert [] == list(tmp_path.iterdir())
 
 def test_startup_file_text():
     conf = Config.testconfig(env_copy=['EXISTS', 'NOT_EXISTS', 'X'])

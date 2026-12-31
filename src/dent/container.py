@@ -233,6 +233,9 @@ def create_container(conf:Config):
         avoid overflowing any old 32-bit systems) and run our actual
         commands or shells with ``docker exec`` in that existing container.
     '''
+    #   `docker run -v` would silently create these as root-owned dirs.
+    if missing := missing_shares(conf.share_ro + conf.share_rw):
+        die('Shared path(s) not found on host: ' + ', '.join(map(str, missing)))
     shared_path_opts \
         = share_args(conf.share_ro, 'ro') + share_args(conf.share_rw, 'rw')
 
@@ -274,14 +277,24 @@ def create_container(conf:Config):
         die('Failed to create container {} with command:\n{}' \
             .format(conf.CONTAINER_NAME, ' '.join(command)))
 
+def share_path(s:str) -> Path:
+    ' Make `s` absolute, taking relative paths as relative to ``$HOME``. '
+    return Path.home().joinpath(s)
+
+def missing_shares(args) -> list[Path]:
+    ''' Given an iterable of paths as for `share_args()`, return those that
+        do not exist on the host, or that the user does not have permission
+        to see.
+    '''
+    return [ p for p in map(share_path, args) if not os.path.exists(p) ]
+
 def share_args(args, opt):
     ''' Given an iterable of paths, return a list of ``-v`` options for
         ``docker run`` that will mount them at the same path in the
-        container. Relative paths are taken as relative to ``$HOME`` and
-        converted to absolute paths.
+        container, after conversion with `share_path()`.
     '''
     vs = []
     for s in args:
-        p = Path.home().joinpath(s)     # if relative, make absolute
+        p = share_path(s)
         vs += ['-v={}:{}:{}'.format(p, p, opt)]
     return vs
