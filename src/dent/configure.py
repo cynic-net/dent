@@ -71,7 +71,7 @@ class Config:
             for a in ('base_image', 'force_rebuild', 'tag'):  args.pop(a, None)
         elif 'image' in args:
             if 'force_rebuild' in args:     die('-R conflicts with -i')
-            if 'tag' in args:               die('-R conflicts with -t')
+            if 'tag' in args:               die('-t conflicts with -i')
             image_source = UseImage(args['image'])
             del args['image']
 

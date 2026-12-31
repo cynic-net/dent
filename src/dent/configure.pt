@@ -1,4 +1,7 @@
+from    dent  import util
 from    dent.configure  import *
+
+from    io  import StringIO
 import  pytest
 
 def test_parseargs_config():
@@ -48,6 +51,16 @@ def test_action_image_opts(_id, ok, opts):
         assert isinstance(action(argv), Enter)
     else:
         with pytest.raises(SystemExit):  action(argv)
+
+@pytest.mark.parametrize('opts, msg', [
+    (['-R'],        '-R conflicts with -i'),
+    (['-t', 'tg'],  '-t conflicts with -i'),
+])
+def test_action_image_conflict_msg(opts, msg, monkeypatch):
+    #   dent.util binds `stderr` at import, so `capsys` can't capture it.
+    monkeypatch.setattr(util, 'stderr', stderr := StringIO())
+    with pytest.raises(SystemExit):  action(['-i', 'img', *opts, 'mycont'])
+    assert msg in stderr.getvalue()
 
 def test_action_version():
     assert PrintVersion() == action(['--version'])
